@@ -15,6 +15,7 @@ html.sky { background: var(--sky); transition: background-color .7s ease-in-out;
 
 /* ---------- FlyBridge Labs ---------- */
 #flybridge { background: #fff; color: #000; }
+#flybridge > .bank:not(.dark) { z-index: 2; } /* the lightest cloud passes in front of everything in this part */
 /* a bank of clouds rises over Punvestor, like the clouds at the top of the page, and the same clouds hang upside down from the bottom of it */
 .hang { position: absolute; left: 0; right: 0; top: -30vh; top: -30lvh; height: 130vh; height: 130lvh; overflow: hidden; overflow: clip; pointer-events: none; }
 .bank { position: absolute; left: 0; right: 0; top: 0; pointer-events: none; will-change: transform; } .bank .hang { top: -95vh; top: -95lvh; height: 195vh; height: 195lvh; }
