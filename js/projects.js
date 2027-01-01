@@ -26,8 +26,10 @@ const END = { back: .1, right: .22, left: .36, front: .62 }, end = $('end'), end
   ending.push([plate, END.left]); // the title sits on the left cloud, behind the light one
 }
 
-let maxed = false, punTop = 0, flyTop = 0, endSize = 1, waiting = false, ended = 0, endTime = 0, sky = false;
-function sizeProjects() { punTop = pun.offsetTop + pun.parentNode.offsetTop + size.h; flyTop = fly.offsetTop + fly.parentNode.offsetTop; endSize = end.offsetHeight; waiting = false; drawProjects(); if (maxed) { fitPhone(); scrollTo(0, punTop + size.h / 2); } }
+const far = [[...fly.querySelectorAll(':scope > .hang, :scope > .bank')], [end.querySelector('.land')]], shown = [null, null];
+function show(i, yes) { if (shown[i] === yes) return; shown[i] = yes; for (const el of far[i]) el.style.visibility = yes ? '' : 'hidden'; }
+let maxed = false, punTop = 0, flyTop = 0, endSize = 1, waiting = false, ended = 0, endTime = 0, lastAway = null, lastN = null, sky = false;
+function sizeProjects() { punTop = pun.offsetTop + pun.parentNode.offsetTop + size.h; scene.hideAt = punTop + size.h * .05; flyTop = fly.offsetTop + fly.parentNode.offsetTop; endSize = end.offsetHeight; waiting = false; lastAway = lastN = null; drawProjects(); if (maxed) { fitPhone(); scrollTo(0, punTop + size.h / 2); } }
 function fitPhone() { // maximised: the app as big as the window allows, with the words next to it (or only the buttons below it, on upright screens)
   const W = root.clientWidth, H = innerHeight, w = phone.offsetWidth, h = phone.offsetHeight, words = pun.querySelector('.words'), u = pinned.offsetWidth / 800;
   const set = (k, v) => pun.style.setProperty(k, v), ox = pinned.offsetLeft, oy = pinned.offsetTop;
@@ -45,17 +47,19 @@ function fitPhone() { // maximised: the app as big as the window allows, with th
   set('--phone', `translate(${x - ox - phone.offsetLeft - w / 2}px, ${y - oy - phone.offsetTop - h / 2}px) scale(${grow})`);
 }
 function drawProjects() { // js/main.js calls this on every frame, right after scrolling, so everything moves together
-  const h = size.h, q = (scrollY - punTop) / h, n = Math.max(-2.4, (scrollY - flyTop) / h); // 0 = Punvestor, or FlyBridge, sits exactly like its design
+  const h = size.h, y = started ? soft : scrollY, q = (y - punTop) / h, n = Math.max(-2.4, (y - flyTop) / h); // 0 = Punvestor, or FlyBridge, sits exactly like its design
+  show(0, n > -2.1); show(1, size.page - y < endSize + h); // clouds that are far away aren't kept ready, so phones have less to draw
   if (q < -1.3 && waiting) return; waiting = q < -1.3; // near the top nothing here is in view: put everything in its waiting place once, then rest
   const now = performance.now(), goal = clamp(1 - (size.page - scrollY) / endSize); // 1 = the very bottom
   ended += (goal - ended) * (calm.matches ? 1 : 1 - Math.exp(-Math.min(50, now - endTime) / 260)); endTime = now; // the clouds follow softly, so they keep floating up for a moment after the page has stopped
   const away = (1 - ended) ** 1.6; end.classList.toggle('seen', ended > .8); // the words wait for the clouds behind them
-  for (const [el, by] of ending) el.style.transform = `translate3d(0, ${by * away * endSize}px, 0)`;
+  if (away !== lastAway) { lastAway = away; for (const [el, by] of ending) el.style.transform = `translate3d(0, ${by * away * endSize}px, 0)`; } // only when they move
   const m = clamp((q + .78) / .68); tint.style.opacity = m * m * (3 - 2 * m); // the light cloud melts into the sky color
   if (sky !== (m === 1 && q < 2.2)) root.classList.toggle('sky', sky = !sky); // the page behind everything gets the same color, so fast scrolling never shows white at the edge
   const left = 1 - clamp((q + 1) / PUN.rise), rest = (at) => (.5 - at) * PUN.drift; // fast at first, then slower and slower until only the drifting is left
   pinned.style.transform = `translate3d(0, ${((1.05 - rest(-1)) * left ** PUN.soft + rest(Math.max(-1, q))) * h}px, 0)`;
-  for (const c of clouds) c.el.style.transform = `translate3d(0, ${c.way * (c.hang[0] - n * c.hang[1]) * h}px, 0)`;
+  if (n !== lastN && (n > -2.1 || lastN > -2.1 || lastN === null)) for (const c of clouds) c.el.style.transform = `translate3d(0, ${c.way * (c.hang[0] - n * c.hang[1]) * h}px, 0)`;
+  lastN = n;
 }
 {
   addEventListener('resize', sizeProjects); addEventListener('load', () => { measure(); sizeProjects(); }); sizeProjects();

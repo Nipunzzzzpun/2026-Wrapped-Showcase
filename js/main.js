@@ -19,16 +19,27 @@ const root = document.documentElement, scene = document.getElementById('scene'),
 const intro = document.getElementById('intro'), video = document.getElementById('video'), still = document.getElementById('still');
 const bar = document.getElementById('bar'), track = document.getElementById('track'), fill = document.getElementById('fill');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-/* Touch screen or mouse? Some phones, like Samsung's, say they have a mouse, so a real touch decides it */
+/* Is it a phone or a tablet? Any one of these signs is enough, because some phones say they have a mouse. On a phone it stays that way */
+const phoneLike = navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod|Mobile|SamsungBrowser/i.test(navigator.userAgent) // what the browser calls itself
+  || matchMedia('(hover: none), (pointer: coarse)').matches                                // how it is controlled
+  || (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) <= 900);       // a small screen with touch, also in "desktop site" mode
 const touch = { matches: false, set(yes) { this.matches = yes; root.classList.toggle('touch', yes); } };
-touch.set(matchMedia('(hover: none), (pointer: coarse)').matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent));
-addEventListener('pointerdown', (e) => { if ((e.pointerType !== 'mouse') !== touch.matches) touch.set(e.pointerType !== 'mouse'); }, true);
+touch.set(phoneLike);
+addEventListener('pointerdown', (e) => { if (!phoneLike && (e.pointerType !== 'mouse') !== touch.matches) touch.set(e.pointerType !== 'mouse'); }, true); // a laptop with a touch screen: whatever you used last
+
+/* Phones: the page goes fullscreen on the first tap. Browsers only allow it then. iPhones may not allow it at all */
+let fullTried = !phoneLike;
+for (const n of ['pointerup', 'click']) addEventListener(n, () => {
+  if (fullTried || document.fullscreenElement || !start.classList.contains('gone')) return; // once Play or Skip was used
+  const ask = root.requestFullscreen || root.webkitRequestFullscreen; if (!ask) { fullTried = true; return; }
+  try { Promise.resolve(ask.call(root, { navigationUI: 'hide' })).then(() => { fullTried = true; }, () => {}); } catch { /* not allowed here */ }
+});
 
 history.scrollRestoration = 'manual';
 scrollTo(0, 0);
 root.classList.add('locked');
 
-let free = false, started = false, time = 0, last = 0, at = 0, size;
+let soft = 0, free = false, started = false, time = 0, last = 0, at = 0, size;
 const spring = { x: 0, v: 0 }; // the bar: where its end is (0 to 1) and how fast it moves
 const ease = (p) => 1 - (1 - p) ** 3; // arrives fast enough to notice, then settles slowly
 const clamp = (x) => Math.min(1, Math.max(0, x));
@@ -38,9 +49,11 @@ function measure() { // only when the window changes, so scrolling stays smooth
   size = { h, unit: w / 1132, far: Math.max(stage.clientWidth, w), scene: scene.offsetHeight - 1.65 * h, page: Math.max(1, document.getElementById('projects').getBoundingClientRect().bottom + scrollY - innerHeight), track: track.clientHeight - track.clientWidth };
 }
 
+let hidden = false;
 function draw() {
   intro.style.transform = `translate3d(0, calc(-50% - ${at * TITLE_RISE * size.h}px), 0)`;
-  CLOUDS.forEach((c, i) => {
+  const covered = started && at >= 1 && scrollY > scene.hideAt; if (covered !== hidden) { hidden = covered; stage.style.visibility = covered ? 'hidden' : ''; } // behind Punvestor there is nothing to draw
+  if (!covered) CLOUDS.forEach((c, i) => {
     const p = calm.matches ? +started : ease(clamp((time - c.wait) / c.time));
     const sway = calm.matches ? 0 : Math.sin(time * .35 + i * 1.7) * c.sway * size.unit * p;
     c.el.style.transform = `translate3d(${c.from * size.far * (1 - p) + sway}px, ${-at * c.rise * size.h}px, 0)`;
@@ -63,13 +76,18 @@ function frame(now) {
     for (let i = 0; i < 8; i++) { spring.v += (BAR.speed ** 2 * (page - spring.x) - 2 * BAR.bounce * BAR.speed * spring.v) * dt / 8; spring.x += spring.v * dt / 8; }
     if (Math.abs(page - spring.x) < .0003 && Math.abs(spring.v) < .003) { spring.x = page; spring.v = 0; }
   }
+  soft += (scrollY - soft) * (touch.matches ? 1 - Math.exp(-dt / .07) : 1); if (Math.abs(scrollY - soft) < .1) soft = scrollY; // phones report the finger in little jumps. This evens them out for everything that moves along
   draw(); drawProjects();
   requestAnimationFrame(frame);
 }
 
 /* The clouds wait off screen from the very start, already drawn, so nothing pops up when they begin to move */
 measure(); draw();
-addEventListener('resize', () => { measure(); draw(); });
+let tall = scene.offsetHeight;
+addEventListener('resize', () => { // going fullscreen or turning the phone keeps your place on the page
+  const was = tall; tall = scene.offsetHeight; if (started && was !== tall) { const y = scrollY * tall / was; glide.on = false; hold.y = y; scrollTo(0, y); }
+  measure(); draw();
+});
 
 /* ---------- the bar opens while you point at it ---------- */
 let morphing = 0, closing = 0;
@@ -79,29 +97,25 @@ function open(yes, wait = 0) {
   toggle(true);
 }
 function toggle(yes) { if (bar.classList.contains('open') !== yes) { bar.classList.toggle('open', yes); morphing = performance.now() + 1200; } }
-let wasOpen = false, tapped = null;
-addEventListener('pointerdown', (e) => { // on a touch screen, a tap just next to the thin bar opens it too
-  wasOpen = bar.classList.contains('open'); const box = bar.getBoundingClientRect();
-  if (touch.matches && free && e.clientX > box.left - 24 && e.clientY > box.top && e.clientY < box.bottom) { open(true); if (!bar.contains(e.target)) open(false, 3500); }
+addEventListener('pointerdown', (e) => { // tapping the bar, or just next to it, opens it. Tapping anywhere else closes it
+  const box = bar.getBoundingClientRect(), near = e.clientX > box.left - 24 && e.clientY > box.top && e.clientY < box.bottom;
+  if (bar.contains(e.target) || (near && touch.matches && free)) { if (touch.matches && free) { open(true); open(false, 3500); } }
+  else if (!touch.matches) shut();
 }, true);
-bar.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') open(true); });
-bar.addEventListener('pointerleave', (e) => open(false, e.pointerType === 'mouse' ? 350 : 2500)); // after a touch it stays open a little longer
+addEventListener('click', (e) => { if (touch.matches && !bar.contains(e.target) && e.clientX <= bar.getBoundingClientRect().left - 24) shut(); });
+/* swiping the page opens it too, and it closes again a moment after the page has stopped */
+let swipeY = 0;
+addEventListener('scroll', () => {
+  const by = Math.abs(scrollY - swipeY); swipeY = scrollY;
+  if (touch.matches && free && by > 1 && !hold.dir && !hold.v && !glide.on && !stick.held) { open(true); open(false, 1600); }
+}, { passive: true });
+function shut() { if (bar.contains(document.activeElement)) document.activeElement.blur(); clearTimeout(closing); if (!hold.dir && !stick.held) toggle(false); }
+addEventListener('blur', () => { if (document.activeElement?.id === 'phone') shut(); }); // a tap inside the Punvestor app counts as outside too
+bar.addEventListener('pointerenter', (e) => { if (!touch.matches) open(true); });
+bar.addEventListener('pointerleave', () => { if (!touch.matches) open(false, 350); });
 bar.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) open(true); });
-bar.addEventListener('focusout', () => { if (!bar.matches(':hover')) open(false, 350); });
+bar.addEventListener('focusout', () => { if (touch.matches || !bar.matches(':hover')) open(false, 350); });
 bar.addEventListener('contextmenu', (e) => e.preventDefault());
-
-/* ---------- click or drag the blue bar to scroll ---------- */
-function scrollToPointer(e) {
-  const box = track.getBoundingClientRect(), dot = track.clientWidth;
-  hold.v = 0;
-  glideTo(clamp((e.clientY - box.top - dot / 2) / (box.height - dot)) * size.page);
-}
-bar.addEventListener('pointerdown', (e) => {
-  if (e.button || e.target.closest('.go, #stick') || e.clientX > track.getBoundingClientRect().right + 8) return;
-  bar.setPointerCapture(e.pointerId); tapped = touch.matches && !wasOpen ? e.clientY : null; // on a touch screen the first tap only opens it, so the page doesn't jump
-  if (tapped === null) scrollToPointer(e);
-});
-bar.addEventListener('pointermove', (e) => { if (!bar.hasPointerCapture(e.pointerId) || (tapped !== null && Math.abs(e.clientY - tapped) < 10)) return; tapped = null; scrollToPointer(e); });
 
 /* ---------- hold an arrow to scroll ---------- */
 const hold = { dir: 0, speed: 0, shown: 0, v: 0, y: 0, button: null, touchY: 0 }; // v: pixels a second right now
@@ -114,7 +128,7 @@ function press(button, dir) {
 function release() {
   if (!hold.dir) return;
   hold.dir = 0; hold.button.classList.remove('held');
-  if (!bar.matches(':hover')) open(false, 600);
+  if (touch.matches || !bar.matches(':hover')) open(false, 600);
 }
 const faster = (by) => { hold.speed = Math.min(HOLD.most, Math.max(HOLD.least, hold.speed + by)); };
 function drift(dt) {

@@ -12,3 +12,5 @@ addEventListener('wheel', (e) => {
 }, { passive: false });
 
 addEventListener('message', (e) => { if (e.source === parent && e.data?.punvestor === 'reset') { history.replaceState(null, '', '#overview'); location.reload(); } }); // the reset button next to the phone
+
+document.head.insertAdjacentHTML('beforeend', '<style>html, body { overscroll-behavior: auto !important; }</style>'); // on phones, a swipe on the app scrolls the page around it
