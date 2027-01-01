@@ -1,0 +1,94 @@
+/* Nipun's 2026 Wrapped */
+* { box-sizing: border-box; margin: 0; }
+html { background: #fff; color-scheme: light; -webkit-user-select: none; user-select: none; } /* nothing can be selected */
+input { -webkit-user-select: text; user-select: text; }
+img, video { pointer-events: none; }
+html.locked { overflow: hidden; } /* no scrolling until the intro has finished */
+
+html { scrollbar-width: none; } html::-webkit-scrollbar { display: none; } /* #bar replaces the normal scrollbar */
+
+/* The scene is taller than the screen. The stage stays in view while you scroll through it */
+#scene { height: 315vh; height: 315lvh; } /* Punvestor floats up inside the clouds during the last screen of it */
+#stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; overflow: clip; background: #fff; }
+
+/* ---------- intro ---------- */
+#intro { position: absolute; left: 50%; top: 50%; width: min(177.78vh, 118vw); aspect-ratio: 16 / 9; margin-left: calc(min(177.78vh, 118vw) / -2); transform: translateY(-50%); will-change: transform; }
+#intro > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+#intro > [hidden] { display: none; }
+/* on tall screens the video doesn't reach the top and bottom, so its edges fade out */
+#intro::after { content: ''; position: absolute; inset: 0; pointer-events: none; display: none; background: linear-gradient(#fff, #fff0 6%, #fff0 95%, #fff); }
+@media (max-aspect-ratio: 3/2) { #intro::after { display: block; } }
+
+/* ---------- clouds: sized like the design (1132 x 636), sitting on the bottom ---------- */
+#clouds { position: absolute; bottom: 0; left: 50%; width: max(100vw, min(177.98vh, 220vw)); height: min(100vh, max(56.18vw, min(100vh, 123.6vw))); transform: translateX(-50%); }
+.cloud { position: absolute; inset: 0; will-change: transform; backface-visibility: hidden; }
+.cloud svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---------- progress bar in place of the scrollbar ---------- */
+#bar {
+  --white: 60%;   /* how solid the white around the bar is */
+  --blur: 10px;
+  /* keep these sizes in steps of 4, so the edges stay sharp when Windows is zoomed to 125% or 150% */
+  --thin: 12px;   /* width of the blue bar when closed */
+  --pad: 12px;
+  --wide: 28px;   /* width of the blue bar when open */
+  --button: 32px; /* size of the arrow buttons */
+  --gap: 8px;     /* between the blue bar and the buttons */
+  --spring: cubic-bezier(.3, 1.35, .45, 1); /* goes slightly too far, then settles */
+  position: fixed; z-index: 10; right: 16px; top: 18.5vh; top: round(18.5vh, 4px); height: 65vh; height: round(65vh, 4px); min-height: 150px; width: calc(var(--thin) + 2 * var(--pad)); padding: var(--pad); border-radius: 18px;
+  background: rgb(255 255 255 / var(--white)); -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur));
+  overflow: hidden; overflow: clip; cursor: pointer; touch-action: none; -webkit-touch-callout: none; opacity: 0; visibility: hidden; transform: translateX(80px);
+  transition: opacity .9s ease-out .5s, transform 1.7s var(--spring) .5s, visibility 0s .5s, width .85s var(--spring), border-radius .85s ease-in-out;
+}
+#bar.in { opacity: 1; visibility: visible; transform: none; }
+/* while Punvestor is maximised: it slides out, and darkens together with the background, as if it were behind the darkness */
+#bar.in.away { visibility: hidden; pointer-events: none; transform: translateX(calc(100% + 24px)); transition: transform .9s cubic-bezier(.6, 0, .6, 1), visibility 0s .9s, width .85s var(--spring), border-radius .85s ease-in-out; }
+#bar::after { content: ''; position: absolute; inset: -1px; background: var(--night); opacity: 0; pointer-events: none; transition: opacity .7s ease-in-out; } #bar.away::after { opacity: 1; }
+#track { height: 100%; width: var(--thin); border-radius: 99px; overflow: hidden; background: #d4e1ff; transition: width .85s var(--spring); }
+#fill { height: 100%; border-radius: 99px; background: #5170ff; will-change: transform; } /* js/main.js slides it down */
+
+/* open: while pointing at it */
+#bar.open { width: calc(var(--wide) + var(--gap) + var(--button) + 2 * var(--pad)); border-radius: 22px; }
+#bar.open #track { width: var(--wide); }
+
+/* the arrows */
+.go { position: absolute; left: calc(var(--pad) + var(--wide) + var(--gap)); bottom: var(--pad); width: var(--button); height: var(--button); padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent;
+  opacity: 0; pointer-events: none; transform: translateY(14px) scale(.6); transition: opacity .35s ease-in-out, transform .5s ease-in-out; }
+#goUp { bottom: calc(var(--pad) + var(--button) + 4px); }
+.go::after { content: ''; position: absolute; inset: -3px -8px; } /* easier to press than it looks */
+#bar.open .go { opacity: 1; pointer-events: auto; transform: none; transition: opacity .5s ease-in-out .18s, transform .9s var(--spring) .18s; }
+#bar.open #goUp { transition-delay: .26s, .26s; }
+.go svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.go circle, .go path { transform-origin: 24px 24px; transition: transform .6s var(--spring), opacity .5s ease-in-out; }
+.go .ring, .go .arc { fill: none; stroke: #d4e1ff; stroke-width: 3.2; opacity: 0; }
+.go .arc { stroke: #5170ff; stroke-linecap: round; stroke-dasharray: 0 100; transform: rotate(-90deg); }
+.go .disc { fill: #fff; }
+.go path { fill: none; stroke: #000; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.go:hover path { transform: scale(1.08); }
+.go.held .ring, .go.held .arc { opacity: 1; }
+.go.held .disc { transform: scale(.87); }
+.go.held path { transform: scale(.92); }
+.go:focus-visible { outline: 3px solid #5170ff; outline-offset: -1px; }
+@media (max-width: 600px) { #bar { --thin: 8px; --pad: 8px; right: 8px; } }
+
+/* the stick, on touch screens. Sizes follow the design: 97 wide, 285 tall, next to a bar of 83 */
+#stick { display: none; position: absolute; left: calc(var(--pad) + var(--wide) + var(--gap)); bottom: var(--pad); width: var(--button); height: calc(2.94 * var(--button)); border-radius: 99px; background: #d4e1ff; touch-action: none; -webkit-tap-highlight-color: transparent; opacity: 0; pointer-events: none; transform: translateY(14px) scale(.6); transition: opacity .35s ease-in-out, transform .5s ease-in-out; }
+#stick::after { content: ''; position: absolute; inset: -8px -12px -12px -4px; } /* easier to grab than it looks */
+#bar.open #stick { opacity: 1; pointer-events: auto; transform: none; transition: opacity .5s ease-in-out .18s, transform .9s var(--spring) .18s; }
+#stick svg { position: absolute; left: 0; top: calc(50% - var(--button) / 2); width: var(--button); height: var(--button); overflow: visible; will-change: transform; }
+#stick .arc { fill: none; stroke: #5170ff; stroke-width: 3.5; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 24px 24px; }
+#stick .disc { fill: #fff; transform-origin: 24px 24px; } #stickIcon { fill: none; stroke: #000; stroke-width: 2.05; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: none) { #bar { --wide: 36px; --button: 40px; } .go { display: none; } #stick { display: block; } }
+@media (prefers-reduced-motion: reduce) { #bar, #bar * { transition-duration: .01s !important; transition-delay: 0s !important; } }
+
+/* ---------- the start: --b is the height of its buttons ---------- */
+#start { --b: max(2.64vw, 32px); position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: calc(.287 * var(--b)); background: #fff; transition: opacity .6s ease-in-out, visibility 0s .6s; }
+#start.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+#start p { position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; text-align: center; white-space: nowrap; font: 500 10.7vw/1 Montserrat, sans-serif; letter-spacing: .15em; text-indent: .15em; color: #fafafa; }
+#start button { position: relative; display: flex; align-items: center; justify-content: center; height: var(--b); padding: 0; border: 0; border-radius: 99px; background: #ecf3fd; color: #000; font: 500 calc(.345 * var(--b)) Montserrat, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .3s ease-in-out, scale .35s ease-in-out; }
+#start button:hover { background: #dfebfc; scale: 1.03; } #start button:active { scale: .98; } #start button:focus-visible { outline: 3px solid #5170ff; outline-offset: 2px; }
+#play { width: calc(4.11 * var(--b)); } #skip { width: calc(3.16 * var(--b)); }
+#play svg { width: calc(.441 * var(--b)); height: calc(.441 * var(--b)); margin: 0 calc(.28 * var(--b)) 0 calc(-.15 * var(--b)); fill: currentColor; }
+@media (max-width: 700px) { #start { --b: 42px; } }

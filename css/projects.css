@@ -1,0 +1,79 @@
+@font-face { font-family: Montserrat; src: url(../assets/fonts/montserrat.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Roboto Mono'; src: url(../assets/fonts/roboto-mono-latin-300-normal.woff2) format('woff2'); font-weight: 300; font-display: swap; }
+/* The projects, drawn from the designs. --u is one unit of the design: 800 wide, 450 tall */
+/* the sky: the color inside the clouds. Favorite Color in the app changes it */
+:root { --sky: #5170ff; --sky-light: #688eff; --sky-far: #5d80ff; --sky-dark: #004aad; --night: #14215e; }
+html.sky { background: var(--sky); transition: background-color .7s ease-in-out; } html.sky.night { background: var(--night); }
+#tint { position: absolute; inset: -2px 0; will-change: opacity; background: var(--sky); opacity: 0; transition: background-color .5s ease-in-out; }
+#projects { overflow-x: clip; position: relative; margin-top: -200vh; margin-top: -200lvh; z-index: 1; --u: calc(min(100vw, 177.78vh) / 800); font-family: Montserrat, system-ui, sans-serif; }
+.project { transition: color .5s ease-in-out; position: relative; height: 100vh; height: 100lvh; display: grid; place-items: center; }
+.frame { position: relative; width: calc(800 * var(--u)); height: calc(450 * var(--u)); }
+.project h2 { font-weight: inherit; } .project .words p { font-size: calc(14.15 * var(--u)); line-height: calc(20 * var(--u)); }
+/* they glide in the first time you reach them */
+#flybridge .words, .window { transition: opacity 1s ease-in-out, transform 1.2s ease-in-out; }
+#flybridge:not(.seen) .words { opacity: 0; transform: translateY(calc(24 * var(--u))); } #flybridge:not(.seen) .window { opacity: 0; transform: translateY(calc(60 * var(--u))); }
+
+/* ---------- FlyBridge Labs ---------- */
+#flybridge { background: #fff; color: #000; }
+/* a bank of clouds rises over Punvestor, like the clouds at the top of the page, and the same clouds hang upside down from the bottom of it */
+.hang { position: absolute; left: 0; right: 0; top: -30vh; top: -30lvh; height: 130vh; height: 130lvh; overflow: hidden; overflow: clip; pointer-events: none; }
+.bank { position: absolute; left: 0; right: 0; top: 0; pointer-events: none; will-change: transform; } .bank .hang { top: -95vh; top: -95lvh; height: 195vh; height: 195lvh; }
+.hang .box { position: absolute; top: 30vh; top: 30lvh; left: 50%; width: max(100vw, min(177.98vh, 220vw)); height: min(100vh, max(56.18vw, min(100vh, 123.6vw))); transform: translateX(-50%) rotate(180deg); } .bank .box { top: 95vh; top: 95lvh; }
+.skyline { position: absolute; left: 50%; bottom: 94vh; bottom: 94lvh; transform: translateX(-50%); display: block; width: max(100vw, min(177.98vh, 220vw)); overflow: visible; }
+.hang svg, .skyline { transition: fill .5s ease-in-out; }
+#flybridge .words { position: absolute; right: calc(495 * var(--u)); top: calc(209 * var(--u)); text-align: right; }
+#flybridge h2 { font: 300 calc(40 * var(--u)) / calc(56 * var(--u)) 'Roboto Mono', monospace; width: min-content; margin-left: auto; }
+#flybridge p { width: calc(205 * var(--u)); margin: calc(-1 * var(--u)) calc(4 * var(--u)) 0 auto; }
+.window { position: absolute; left: calc(349 * var(--u)); top: calc(170 * var(--u)); width: calc(378 * var(--u)); height: auto; border-radius: calc(5.2 * var(--u)); }
+
+/* ---------- Punvestor ---------- */
+#punvestor { display: block; height: 460vh; height: 460lvh; margin-bottom: -100vh; margin-bottom: -100lvh; } .pin { width: 100%; position: sticky; top: 0; height: 100vh; height: 100lvh; display: grid; place-items: center; } /* stays in view while the clouds rise over it */
+#punvestor { color: #fff; } /* #tint is its sky: one layer from start to end, so nothing swaps while it settles */ #punvestor.pale { color: #12163a; }
+#punvestor .words { position: absolute; left: calc(331 * var(--u)); top: calc(184 * var(--u)); } #punvestor h2 svg { display: block; width: calc(262 * var(--u)); fill: currentColor; overflow: visible; }
+#punvestor p { font-weight: 500; width: calc(404 * var(--u)); margin-top: calc(17 * var(--u)); }
+.pin .frame { will-change: transform; } /* drawn once, then only moved */
+#phone { position: absolute; left: calc(60 * var(--u)); top: calc(44 * var(--u)); width: calc(200 * var(--u)); height: calc(363 * var(--u)); border: 0; border-radius: calc(8 * var(--u)); background: #000; }
+
+/* ---------- Punvestor, maximised: js/projects.js puts .max on #punvestor ---------- */
+#punvestor { --move: .8s cubic-bezier(.6, 0, .2, 1); }
+.name { display: flex; align-items: center; }
+#night { position: absolute; inset: -2px 0; background: var(--night); opacity: 0; transition: opacity .7s ease-in-out, background-color .5s ease-in-out; }
+#phone { transition: transform var(--move); } #punvestor .words { transform-origin: 0 0; transition: transform var(--move), opacity .4s ease-in-out; }
+#maximise, #tools button { border: 0; background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; } #maximise svg, #tools svg { display: block; fill: currentColor; }
+#maximise { position: relative; flex: none; width: calc(23 * var(--u)); height: calc(23 * var(--u)); margin-left: calc(12 * var(--u)); padding: 0; transition: opacity .35s ease-in-out .35s, scale .35s ease-in-out, visibility 0s; } #maximise::after { content: ''; position: absolute; inset: calc(-8 * var(--u)); } #maximise:hover { scale: 1.14; }
+#punvestor { --t: calc(19.8 * var(--u)); }
+#tools { position: absolute; left: var(--tools-x, 50%); top: var(--tools-y, 75%); display: flex; height: var(--t); padding-left: calc(.15 * var(--t)); border-radius: 99px; overflow: hidden; background: #000; color: #fff; opacity: 0; visibility: hidden; transform: translateY(calc(12 * var(--u))); transition: opacity .3s ease-in-out, transform .4s ease-in-out, visibility 0s .4s; }
+#tools button { display: flex; align-items: center; height: 100%; padding: 0; } #tools svg { flex: none; width: var(--t); height: var(--t); } #reset { padding-right: calc(.2 * var(--t)) !important; } #reset svg { padding: calc(.165 * var(--t)); transition: rotate .9s cubic-bezier(.5, 0, .2, 1); }
+#tools span { width: 0; overflow: hidden; text-align: left; text-indent: calc(.05 * var(--t)); white-space: nowrap; font: 300 calc(.385 * var(--t)) / 1 'Roboto Mono', monospace; opacity: 0; transition: width .45s ease-in-out, opacity .25s ease-in-out; } /* the word makes its own room, next to its icon */
+@media (hover: hover) { #tools button:hover span { width: calc(1.66 * var(--t)); opacity: 1; transition-delay: 0s, .12s; } } #tools button:focus-visible span { width: calc(1.66 * var(--t)); opacity: 1; }
+#maximise:focus-visible { outline: 2px solid; outline-offset: 4px; border-radius: 4px; }
+#punvestor.max { color: #fff; } .max .frame { will-change: auto !important; } .max #night { opacity: 1; }
+
+.max #phone { transform: var(--phone); } .max .words { transform: var(--words); } /* js/projects.js works these out, so it is always as big as it can be */
+.max #maximise { opacity: 0; visibility: hidden; transition: opacity .25s ease-in-out, visibility 0s .25s; }
+.max #tools { opacity: 1; visibility: visible; transform: none; transition: opacity .5s ease-in-out .4s, transform .6s ease-in-out .4s; }
+
+/* ---------- the end: --e is one unit of its design, 1132 wide ---------- */
+#end { --e: calc(100vw / 1132); position: relative; height: calc(300 * var(--e)); background: #fff; color: #fff; }
+.ground { position: absolute; left: 0; right: 0; bottom: 0; height: calc(100% + 40vh); overflow: hidden; overflow: clip; pointer-events: none; } /* lets the clouds stick out on top, but not below the page */
+.land { position: absolute; left: 50%; bottom: 0; width: calc(1132 * var(--e)); height: calc(636 * var(--e)); margin-left: calc(-566 * var(--e)); }
+.land svg { transition: fill .5s ease-in-out; }
+.plate { position: absolute; left: calc(73 * var(--e)); top: calc(510 * var(--e)); width: calc(414 * var(--e)); height: calc(56 * var(--e)); display: grid; place-items: center; will-change: transform; }
+.plate::before, .plate::after, .plate p { border-radius: calc(14.5 * var(--e)); } .plate::before, .plate::after { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--sky), #000 7%); translate: calc(16 * var(--e)) calc(13 * var(--e)); } .plate::after { background: color-mix(in srgb, var(--sky), #000 27%); translate: calc(8 * var(--e)) calc(6.5 * var(--e)); }
+.plate p { position: relative; z-index: 1; width: 100%; height: 100%; display: grid; place-items: center; padding-left: .17em; background: color-mix(in srgb, var(--sky), #000 38%); font-weight: 600; font-size: calc(25.2 * var(--e)); letter-spacing: .17em; white-space: nowrap; }
+.thanks { position: absolute; left: calc(565.5 * var(--e)); bottom: calc(63 * var(--e)); width: calc(500 * var(--e)); font-weight: 500; letter-spacing: -.014em; font-size: max(calc(12.95 * var(--e)), 12.5px); line-height: 1.365; transition: opacity .8s ease-in-out, transform 1s ease-in-out; } .thanks b { font-weight: 700; }
+#end:not(.seen) .thanks { opacity: 0; transform: translateY(calc(18 * var(--e))); }
+#end.pale { color: #12163a; } #end.pale .plate p { color: #fff; }
+
+/* ---------- phones: the same pieces, stacked ---------- */
+@media (max-aspect-ratio: 1/1) {
+  #projects { --u: calc(min(100vw, 52vh) / 420); } .frame { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(26 * var(--u)); padding: 0 calc(34 * var(--u)) 0 calc(20 * var(--u)); }
+  #projects .words, .window, #phone { position: static !important; } #projects .words { text-align: center; } .project .words p { font-size: calc(17 * var(--u)); line-height: 1.4; } #projects .words p { width: auto; max-width: calc(340 * var(--u)); margin: calc(12 * var(--u)) auto 0; } #flybridge h2 { margin: auto; font-size: calc(52 * var(--u)); line-height: 1.2; }
+  #flybridge .frame { padding-top: 24vh; } .window { width: 100%; } #punvestor h2 svg { margin: auto; width: calc(300 * var(--u)); } #phone { width: calc(292 * var(--u)); height: calc(530 * var(--u)); border-radius: calc(12 * var(--u)); }
+  .name { justify-content: center; } #maximise { width: calc(30 * var(--u)); height: calc(30 * var(--u)); } #punvestor { --t: 46px; } #tools { left: 50%; top: auto; bottom: 22px; translate: -50% 0; }
+  .max .words { opacity: 0; transform: none; pointer-events: none; }
+  #end { --e: calc(235vw / 1132); height: 118vw; } .land { bottom: 60vw; } .ground { height: calc(100% + 20vh); }
+  .plate { left: calc(566 * var(--e) - 40vw); top: calc(596 * var(--e)); width: 76vw; height: 15vw; z-index: 1; } .plate p { font-size: 4.9vw; } .plate::before, .plate::after, .plate p { border-radius: 4vw; } .plate::before { translate: 3.4vw 3vw; } .plate::after { translate: 1.7vw 1.5vw; }
+  .thanks { left: 10vw; width: 74vw; bottom: 12vw; font-size: 15px; line-height: 1.45; }
+}
+@media (prefers-reduced-motion: reduce) { #projects *, #projects *::before, #projects *::after { animation: none !important; transition-duration: .01s !important; } }

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Punvestor</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="punvestor.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preload" href="lib/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <label id="search"><span id="searchIcon"></span><input id="q" type="search" placeholder="Search" aria-label="Search" autocomplete="off"></label>
+  <main id="panel" tabindex="-1"><div id="shapes"></div></main>
+</div>
+<nav id="menu" aria-label="Main menu">
+  <div class="fold"><div><ul id="menuList"></ul><hr></div></div>
+  <button id="pill" aria-expanded="false" aria-controls="menuList"></button>
+</nav>
+<div id="fly" aria-hidden="true"></div>
+<div id="say" class="sr" role="status" aria-live="polite"></div>
+
+<!-- Color picker from Cueboard -->
+<div class="picker" id="picker" role="dialog" aria-label="Choose color" inert>
+  <div class="wheel" id="wheel" aria-hidden="true"><div class="ring"></div><div class="sv"></div><i id="hueH"></i><i id="svH"></i></div>
+  <div class="prow">
+    <button class="eye" id="eye" title="Pick color from screen" aria-label="Pick color from screen"><svg viewBox="0 0 24 24"><path fill="#fff" d="M20.7 5.3a2.4 2.4 0 0 0-3.4 0l-2.6 2.6-.7-.7-1.4 1.4.7.7-7.2 7.2c-.2.2-.3.4-.3.7v2.4h2.4c.3 0 .5-.1.7-.3l7.2-7.2.7.7 1.4-1.4-.7-.7 2.6-2.6a2.4 2.4 0 0 0 0-3.4zM8.7 17.6H7v-1.7l7.2-7.2 1.7 1.7-7.2 7.2z"/></svg></button>
+    <div class="prev"></div>
+    <input id="hex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex color">
+  </div>
+  <div class="rgb">
+    <label>R<input type="number" id="cr" min="0" max="255"></label>
+    <label>G<input type="number" id="cg" min="0" max="255"></label>
+    <label>B<input type="number" id="cb" min="0" max="255"></label>
+  </div>
+  <div class="swatches" id="swatches"></div>
+</div>
+<script src="js/showcase.js?v=3"></script>
+<script src="js/icons.js"></script>
+<script src="js/pages.js"></script>
+<script>Showcase.watch(TEST)</script>
+<script src="js/morph.js"></script>
+<script src="js/access.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/sections.js"></script>
+<script src="js/search.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/vault.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/decrypt-gl.js"></script>
+<script src="js/decrypt.js"></script>
+<script src="js/insights.js"></script>
+<script src="js/credits.js"></script>
+<script src="js/picker.js"></script>
+<script src="js/particles.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
