@@ -70,6 +70,9 @@ function drawProjects() { // js/main.js calls this on every frame, right after s
 
   /* Favorite Color in the app colors the whole sky */
   addEventListener('message', (e) => {
+    if (e.source === phone.contentWindow && e.data?.punvestor === 'swipe') { // a finger on the app, when the app has nothing to scroll itself
+      const k = window.visualViewport?.scale || 1, { start, dx, dy } = e.data; if (start) swipeStart(); else if (Number.isFinite(dx) && Number.isFinite(dy)) swipeMove(dx / k, dy / k); return;
+    }
     if (e.source === phone.contentWindow && e.data?.punvestor === 'wheel' && Number.isFinite(e.data.by) && free) return glideBy(Math.max(-900, Math.min(900, e.data.by))); // the wheel over the phone, once the app has nothing left to scroll
     if (e.source === phone.contentWindow && e.data?.punvestor === 'color' && /^#[0-9a-f]{6}$/i.test(e.data.color)) paint(e.data.color);
   });

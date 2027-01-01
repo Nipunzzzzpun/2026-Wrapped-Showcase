@@ -1,7 +1,7 @@
 /* Plays the intro, freezes it on its last frame, lets the clouds drift in, and moves everything while scrolling. */
 const TITLE_RISE = .22;  // how far the title moves up over the whole scroll, in screen heights
 const GLIDE = .21;       // how softly the whole page scrolls, in seconds. Higher = softer and longer
-const FINGER = .3;       // on touch screens: how closely the clouds follow the finger. 1 = exactly
+const SWIPE = { far: 1.5, ahead: 1.2 }; // phones: how far the page goes for each bit of finger movement, and how many screens it can be behind the finger at most, so it never races
 const DRIFT_SPEED = 1;   // 2 = clouds arrive twice as fast
 const LOCKED = 2;        // how many seconds scrolling stays off after the title is there
 const SKIP_HOLD = 1.2;   // how many seconds Skip has to be held until its border is full
@@ -27,13 +27,19 @@ const touch = { matches: false, set(yes) { this.matches = yes; root.classList.to
 touch.set(phoneLike);
 addEventListener('pointerdown', (e) => { if (!phoneLike && (e.pointerType !== 'mouse') !== touch.matches) touch.set(e.pointerType !== 'mouse'); }, true); // a laptop with a touch screen: whatever you used last
 
-/* Phones: the page goes fullscreen on the first tap. Browsers only allow it then. iPhones may not allow it at all */
-let fullTried = !phoneLike;
-for (const n of ['pointerup', 'click']) addEventListener(n, () => {
-  if (fullTried || document.fullscreenElement || !start.classList.contains('gone')) return; // once Play or Skip was used
-  const ask = root.requestFullscreen || root.webkitRequestFullscreen; if (!ask) { fullTried = true; return; }
-  try { Promise.resolve(ask.call(root, { navigationUI: 'hide' })).then(() => { fullTried = true; }, () => {}); } catch { /* not allowed here */ }
-});
+/* Fullscreen: on the very first tap or click, the earliest moment browsers allow it. Some iPhones don't allow it at all */
+const askFull = root.requestFullscreen || root.webkitRequestFullscreen, isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+let fullTried = !askFull;
+function goFull() {
+  if (!askFull || isFull() || navigator.userActivation?.isActive === false) return;
+  try { Promise.resolve(askFull.call(root, { navigationUI: 'hide' })).then(() => { fullTried = true; }, () => {}); } catch { /* not allowed here */ }
+}
+for (const n of ['pointerup', 'click']) addEventListener(n, (e) => { if (!fullTried && !(n === 'pointerup' && e.pointerType === 'mouse')) goFull(); }, true); // only once by itself. After that it is up to the button
+const fullButton = document.getElementById('full');
+fullButton.addEventListener('click', () => { fullTried = true; if (isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else goFull(); });
+function fullChanged() { root.classList.toggle('full', isFull()); fullButton.setAttribute('aria-label', isFull() ? 'Leave fullscreen' : 'Go fullscreen'); }
+for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, fullChanged);
+const showFullButton = () => { if (askFull) fullButton.classList.add('in'); }; // after the video has ended
 
 history.scrollRestoration = 'manual';
 scrollTo(0, 0);
@@ -71,12 +77,12 @@ function frame(now) {
   stickStep(dt); drift(dt); glideStep(dt);
   const goal = clamp(scrollY / size.scene), page = clamp(scrollY / (size.page || 1)); // the bar measures the whole page, not only the clouds
   if (calm.matches) { at = goal; spring.x = page; } else {
-    at += (goal - at) * (touch.matches ? 1 - (1 - FINGER) ** (dt * 60) : 1); // with a mouse the page itself already glides, so everything shares one movement
+    at = goal; // the page itself already glides, so everything shares one movement
     if (Math.abs(goal - at) < .0002) at = goal;
     for (let i = 0; i < 8; i++) { spring.v += (BAR.speed ** 2 * (page - spring.x) - 2 * BAR.bounce * BAR.speed * spring.v) * dt / 8; spring.x += spring.v * dt / 8; }
     if (Math.abs(page - spring.x) < .0003 && Math.abs(spring.v) < .003) { spring.x = page; spring.v = 0; }
   }
-  soft += (scrollY - soft) * (touch.matches ? 1 - Math.exp(-dt / .07) : 1); if (Math.abs(scrollY - soft) < .1) soft = scrollY; // phones report the finger in little jumps. This evens them out for everything that moves along
+  soft = scrollY;
   draw(); drawProjects();
   requestAnimationFrame(frame);
 }
@@ -99,22 +105,16 @@ function open(yes, wait = 0) {
 function toggle(yes) { if (bar.classList.contains('open') !== yes) { bar.classList.toggle('open', yes); morphing = performance.now() + 1200; } }
 addEventListener('pointerdown', (e) => { // tapping the bar, or just next to it, opens it. Tapping anywhere else closes it
   const box = bar.getBoundingClientRect(), near = e.clientX > box.left - 24 && e.clientY > box.top && e.clientY < box.bottom;
-  if (bar.contains(e.target) || (near && touch.matches && free)) { if (touch.matches && free) { open(true); open(false, 3500); } }
+  if (bar.contains(e.target) || (near && touch.matches && free)) { if (touch.matches && free) open(true); }
   else if (!touch.matches) shut();
 }, true);
 addEventListener('click', (e) => { if (touch.matches && !bar.contains(e.target) && e.clientX <= bar.getBoundingClientRect().left - 24) shut(); });
-/* swiping the page opens it too, and it closes again a moment after the page has stopped */
-let swipeY = 0;
-addEventListener('scroll', () => {
-  const by = Math.abs(scrollY - swipeY); swipeY = scrollY;
-  if (touch.matches && free && by > 1 && !hold.dir && !hold.v && !glide.on && !stick.held) { open(true); open(false, 1600); }
-}, { passive: true });
 function shut() { if (bar.contains(document.activeElement)) document.activeElement.blur(); clearTimeout(closing); if (!hold.dir && !stick.held) toggle(false); }
 addEventListener('blur', () => { if (document.activeElement?.id === 'phone') shut(); }); // a tap inside the Punvestor app counts as outside too
 bar.addEventListener('pointerenter', (e) => { if (!touch.matches) open(true); });
 bar.addEventListener('pointerleave', () => { if (!touch.matches) open(false, 350); });
 bar.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) open(true); });
-bar.addEventListener('focusout', () => { if (touch.matches || !bar.matches(':hover')) open(false, 350); });
+bar.addEventListener('focusout', () => { if (!touch.matches && !bar.matches(':hover')) open(false, 350); });
 bar.addEventListener('contextmenu', (e) => e.preventDefault());
 
 /* ---------- hold an arrow to scroll ---------- */
@@ -128,7 +128,7 @@ function press(button, dir) {
 function release() {
   if (!hold.dir) return;
   hold.dir = 0; hold.button.classList.remove('held');
-  if (touch.matches || !bar.matches(':hover')) open(false, 600);
+  if (!touch.matches && !bar.matches(':hover')) open(false, 600);
 }
 const faster = (by) => { hold.speed = Math.min(HOLD.most, Math.max(HOLD.least, hold.speed + by)); };
 function drift(dt) {
@@ -176,7 +176,7 @@ stickBox.addEventListener('pointerdown', (e) => {
   hold.button = null; stick.held = true; stickTo(e); open(true);
 });
 stickBox.addEventListener('pointermove', (e) => { if (stick.held) stickTo(e); });
-function dropStick() { if (!stick.held) return; stick.held = stick.live = false; stick.off = 0; hold.dir = 0; open(false, 2500); }
+function dropStick() { if (!stick.held) return; stick.held = stick.live = false; stick.off = 0; hold.dir = 0; }
 stickBox.addEventListener('lostpointercapture', dropStick); addEventListener('blur', dropStick);
 function drawStick() {
   const m = stick.morph, mix = (a, b) => (a + (b - a) * m).toFixed(2), far = Math.abs(stick.x);
@@ -223,7 +223,24 @@ function glideStep(dt) {
   if (Math.abs(glide.to - glide.y) < .4 && Math.abs(glide.v) < 12) { glide.y = glide.to; glide.on = false; }
   scrollTo(0, glide.y);
 }
-addEventListener('touchstart', () => { glide.on = false; }, { passive: true });
+
+/* ---------- phones: no scrolling of their own. A swipe is turned into the same movement as the mouse wheel, so both scroll exactly alike ----------
+   Up and down moves the page. Right to left opens the progress bar, left to right closes it */
+const swipe = { on: false, side: '', dx: 0, dy: 0, onBar: false };
+function swipeStart(onBar = false) { Object.assign(swipe, { on: free, side: '', dx: 0, dy: 0, onBar }); if (free && glide.on) glideTo(glide.y + glide.v * .05); } // a finger on the screen calms the page down
+function swipeMove(dx, dy) { // how far the finger is from where it started
+  if (!swipe.on || !free) return;
+  if (!swipe.side) { if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return; swipe.side = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y'; swipe.dx = dx; swipe.dy = dy; }
+  if (swipe.side === 'x') { if (Math.abs(dx) > 36) { swipe.on = false; dx < 0 ? open(true) : shut(); } return; }
+  const by = swipe.dy - dy; swipe.dy = dy; if (swipe.onBar || !by) return;
+  glideBy(by * SWIPE.far); const most = SWIPE.ahead * size.h; glide.to = Math.min(glide.y + most, Math.max(glide.y - most, glide.to));
+}
+{
+  let x = 0, y = 0, mine = false;
+  addEventListener('touchstart', (e) => { const t = e.touches[0]; mine = e.touches.length === 1 && !e.target.closest('#stick, #start, input'); x = t.clientX; y = t.clientY; if (mine) swipeStart(bar.contains(e.target)); else swipe.on = false; }, { passive: true });
+  addEventListener('touchmove', (e) => { if (e.touches.length > 1) { mine = swipe.on = false; return; } if (e.cancelable) e.preventDefault(); if (mine) swipeMove(e.touches[0].clientX - x, e.touches[0].clientY - y); }, { passive: false }); // zooming with two fingers still works
+  for (const n of ['touchend', 'touchcancel']) addEventListener(n, () => { swipe.on = mine = false; });
+}
 addEventListener('keydown', (e) => {
   if (!free || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select, button, a')) return;
   const by = { ArrowDown: 90, ArrowUp: -90, PageDown: size.h * .9, PageUp: -size.h * .9, ' ': size.h * (e.shiftKey ? -.9 : .9), Home: -1e7, End: 1e7 }[e.key];
@@ -233,7 +250,7 @@ addEventListener('keydown', (e) => {
 function finish() { // runs once, when the title is there: lets the clouds in, and unlocks scrolling a little later. The video holds its last frame by itself
   if (started) return;
   started = true;
-  setTimeout(() => { free = true; root.classList.remove('locked'); bar.classList.add('in'); }, calm.matches ? 0 : LOCKED * 1000);
+  setTimeout(() => { free = true; root.classList.remove('locked'); bar.classList.add('in'); if (way !== 'video' || video.ended) showFullButton(); }, calm.matches ? 0 : LOCKED * 1000);
   measure();
   requestAnimationFrame((now) => { last = now; frame(now); });
 }
@@ -280,7 +297,7 @@ function watch(now) {
   requestAnimationFrame(watch);
 }
 
-video.addEventListener('ended', () => { if (way === 'video') finish(); }); // a finished video keeps showing its last frame
+video.addEventListener('ended', () => { if (free) showFullButton(); if (way === 'video') finish(); }); // a finished video keeps showing its last frame
 
 /* Sound: played directly by the page (Web Audio) instead of by a video or audio player, because some browsers, like the one
    in VS Code, can't play those. Browsers only allow sound after a click, and Play is one */
@@ -308,7 +325,7 @@ function allowSound() { // has to happen inside the click
 const start = document.getElementById('start');
 function begin(skip) {
   if (start.classList.contains('gone')) return;
-  start.classList.add('gone'); document.activeElement?.blur();
+  goFull(); start.classList.add('gone'); document.activeElement?.blur();
   if (skip) return justTitle('skipped');
   allowSound(); startSound(); video.play().catch((e) => usePicture(e.message));
   requestAnimationFrame(watch);

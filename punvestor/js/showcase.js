@@ -13,4 +13,20 @@ addEventListener('wheel', (e) => {
 
 addEventListener('message', (e) => { if (e.source === parent && e.data?.punvestor === 'reset') { history.replaceState(null, '', '#overview'); location.reload(); } }); // the reset button next to the phone
 
-document.head.insertAdjacentHTML('beforeend', '<style>html, body { overscroll-behavior: auto !important; }</style>'); // on phones, a swipe on the app scrolls the page around it
+/* phones: a swipe scrolls the app first. When there is nothing to scroll in that direction, it goes to the page around the phone */
+{
+  const say = (m) => parent.postMessage({ punvestor: 'swipe', ...m }, '*'); let x = 0, y = 0, who = '';
+  addEventListener('touchstart', (e) => {
+    x = e.touches[0].screenX; y = e.touches[0].screenY; who = e.touches.length > 1 || e.target.closest('input[type=range]') ? 'app' : '';
+    for (let el = e.target; el && !who; el = el.parentElement) if (getComputedStyle(el).touchAction === 'none') who = 'app'; // things you drag
+  }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    const dx = e.touches[0].screenX - x, dy = e.touches[0].screenY - y; if (who === 'app' || e.touches.length > 1) return;
+    if (!who) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 5) { if (e.cancelable) e.preventDefault(); return; }
+      if (Math.abs(dy) >= Math.abs(dx)) for (let el = e.target; el && el !== document.body && !who; el = el.parentElement) if (/auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1 && (dy < 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 1)) who = 'app';
+      if (who) return; who = 'page'; say({ start: true });
+    }
+    if (e.cancelable) e.preventDefault(); say({ dx, dy });
+  }, { passive: false });
+}
