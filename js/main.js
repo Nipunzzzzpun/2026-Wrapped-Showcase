@@ -250,7 +250,7 @@ addEventListener('keydown', (e) => {
 function finish() { // runs once, when the title is there: lets the clouds in, and unlocks scrolling a little later. The video holds its last frame by itself
   if (started) return;
   started = true;
-  setTimeout(() => { free = true; root.classList.remove('locked'); bar.classList.add('in'); if (way !== 'video' || video.ended) showFullButton(); }, calm.matches ? 0 : LOCKED * 1000);
+  setTimeout(() => { free = true; root.classList.remove('locked'); bar.classList.add('in'); if (way !== 'video' || video.ended) showFullButton(); }, LOCKED * 1000);
   measure();
   requestAnimationFrame((now) => { last = now; frame(now); });
 }
@@ -297,7 +297,7 @@ function watch(now) {
   requestAnimationFrame(watch);
 }
 
-video.addEventListener('ended', () => { if (free) showFullButton(); if (way === 'video') finish(); }); // a finished video keeps showing its last frame
+video.addEventListener('ended', () => { if (way === 'video' && !free && video.currentTime < TITLE_AT - 1) return usePicture('ended too early'); if (free) showFullButton(); if (way === 'video') finish(); }); // a finished video keeps showing its last frame
 
 /* Sound: played directly by the page (Web Audio) instead of by a video or audio player, because some browsers, like the one
    in VS Code, can't play those. Browsers only allow sound after a click, and Play is one */
@@ -319,7 +319,8 @@ function startSound(from = 0) {
   playing.start(0, from); soundStart = ctx.currentTime - from;
 }
 function allowSound() { // has to happen inside the click
-  try { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (e) { console.warn('Intro: no sound:', e.message); }
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; ctx ||= new (window.AudioContext || window.webkitAudioContext)(); ctx.resume().catch(() => {}); } // 'playback': iPhones play it even when the switch on the side is on silent
+  catch (e) { console.warn('Intro: no sound:', e.message); }
 }
 /* ---------- the start: Play or Skip ---------- */
 const start = document.getElementById('start');
@@ -351,5 +352,4 @@ document.getElementById('play').addEventListener('click', () => begin(false));
   skip.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); down(); } });
   skip.addEventListener('keyup', up); addEventListener('blur', up);
 }
-if (calm.matches) begin(true); // animations are turned off on this device
 addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); }, true); // no middle-click scrolling: it skips the smooth movement and breaks the page

@@ -23,6 +23,10 @@
 #bubble { position: absolute; bottom: calc(100% + 2 * var(--c)); padding: .45em .8em; border-radius: 99px; background: #fff; box-shadow: 0 1px 4px #0003; translate: -50% 6px; opacity: 0; pointer-events: none; transition: opacity .25s ease-in-out, translate .4s cubic-bezier(.3, 1.75, .45, 1); } #bubble.on { opacity: 1; translate: -50% 0; }
 .paint { width: calc(160 * var(--c)); } #ink { display: block; width: 100%; height: calc(30 * var(--c)); margin-top: calc(4 * var(--c)); padding: 0; border: 0; border-radius: 99px; background: #282828; cursor: pointer; transition: scale .35s cubic-bezier(.3, 1.75, .45, 1); } #ink:hover { scale: 1.03; } #ink:active { scale: .96; } #ink:focus-visible { outline: 3px solid #5170ff; outline-offset: 2px; }
 
+/* ---------- the dent: sits in the white next to the clouds ---------- */
+#dent { position: absolute; left: calc(var(--tx) + 62 * var(--tk)); top: calc(var(--ty) + 8 * var(--tk)); width: calc(215 * var(--tk)); height: auto; aspect-ratio: 10 / 6.1; overflow: visible; pointer-events: none; }
+.touch #dent { pointer-events: auto; } #dent .wave { fill: none; stroke: #b9c6ea; stroke-width: .07; opacity: 0; }
+
 /* ---------- the color picker, from Cueboard ---------- */
 #picker { position: fixed; z-index: 30; box-sizing: border-box; width: 254px; padding: 16px; border-radius: 22px; background: rgb(0 0 0 / 74%); border: 2px solid rgb(0 0 0 / 35%); background-clip: padding-box; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font-family: Montserrat, sans-serif; opacity: 0; visibility: hidden; transform: translateY(8px) scale(.95); transform-origin: bottom left; transition: opacity .22s ease, transform .4s cubic-bezier(.3, 1.5, .45, 1), visibility 0s .25s; }
 #picker.show { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; } #picker * { box-sizing: border-box; }
@@ -38,6 +42,7 @@
 .swatches { display: flex; gap: 6px; margin-top: 14px; justify-content: center; } .swatches button { width: 19px; height: 19px; border-radius: 50%; border: 2px solid rgb(255 255 255 / 70%); cursor: pointer; padding: 0; transition: scale .25s cubic-bezier(.3, 1.75, .45, 1); } .swatches button:hover { scale: 1.25; }
 
 @media (max-aspect-ratio: 1/1) { /* phones */
+  #dent { left: 26px; top: 26vh; width: 132px; }
   #typer { --c: calc(100vw / 400); } .desk { left: 20px; bottom: 9vh; } #typed, #ruler { width: calc(100vw - 68px); } .about { white-space: normal; width: calc(100vw - 76px); margin-top: calc(26 * var(--c)); }
   .panel { flex-direction: column; gap: 12px; margin-left: -6px; width: calc(100vw - 56px); box-sizing: border-box; padding: 16px 18px 18px; } .sizes, .paint { width: 100%; } .sizes::after { content: ''; display: block; clear: both; } .panel span { font-size: 14px; } .range { height: 34px; } .range input::-webkit-slider-thumb { width: 30px; height: 30px; } #ink { height: 42px; } #count, #typer small, #bubble { font-size: 11px; }
 }
