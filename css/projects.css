@@ -35,23 +35,24 @@ html.sky { background: var(--sky); transition: background-color .7s ease-in-out;
 #phone { position: absolute; left: calc(60 * var(--u)); top: calc(44 * var(--u)); width: calc(200 * var(--u)); height: calc(363 * var(--u)); border: 0; border-radius: calc(8 * var(--u)); background: #000; }
 
 /* ---------- Punvestor, maximised: js/projects.js puts .max on #punvestor ---------- */
-#punvestor { --move: .8s cubic-bezier(.6, 0, .2, 1); }
+#punvestor { --bounce: cubic-bezier(.3, 1.75, .45, 1); /* goes a bit too far, then settles */ --move: .8s cubic-bezier(.6, 0, .2, 1); }
 .name { display: flex; align-items: center; }
 #night { position: absolute; inset: -2px 0; background: var(--night); opacity: 0; transition: opacity .7s ease-in-out, background-color .5s ease-in-out; }
 #phone { transition: transform var(--move); } #punvestor .words { transform-origin: 0 0; transition: transform var(--move), opacity .4s ease-in-out; }
 #maximise, #tools button { border: 0; background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; } #maximise svg, #tools svg { display: block; fill: currentColor; }
 #maximise { position: relative; flex: none; width: calc(23 * var(--u)); height: calc(23 * var(--u)); margin-left: calc(12 * var(--u)); padding: 0; transition: opacity .35s ease-in-out .35s, scale .35s ease-in-out, visibility 0s; } #maximise::after { content: ''; position: absolute; inset: calc(-8 * var(--u)); } #maximise:hover { scale: 1.14; }
 #punvestor { --t: calc(19.8 * var(--u)); }
-#tools { position: absolute; left: var(--tools-x, 50%); top: var(--tools-y, 75%); display: flex; height: var(--t); padding-left: calc(.15 * var(--t)); border-radius: 99px; overflow: hidden; background: #000; color: #fff; opacity: 0; visibility: hidden; transform: translateY(calc(12 * var(--u))); transition: opacity .3s ease-in-out, transform .4s ease-in-out, visibility 0s .4s; }
-#tools button { display: flex; align-items: center; height: 100%; padding: 0; } #tools svg { flex: none; width: var(--t); height: var(--t); } #reset { padding-right: calc(.2 * var(--t)) !important; } #reset svg { padding: calc(.165 * var(--t)); transition: rotate .9s cubic-bezier(.5, 0, .2, 1); }
-#tools span { width: 0; overflow: hidden; text-align: left; text-indent: calc(.05 * var(--t)); white-space: nowrap; font: 300 calc(.385 * var(--t)) / 1 'Roboto Mono', monospace; opacity: 0; transition: width .45s ease-in-out, opacity .25s ease-in-out; } /* the word makes its own room, next to its icon */
-html:not(.touch) #tools button:hover span { width: calc(1.66 * var(--t)); opacity: 1; transition-delay: 0s, .12s; } #tools button:focus-visible span { width: calc(1.66 * var(--t)); opacity: 1; }
+#tools { position: absolute; left: var(--tools-x, 50%); top: var(--tools-y, 75%); display: flex; height: var(--t); padding-left: calc(.15 * var(--t)); border-radius: 99px; overflow: hidden; background: #000; color: #fff; opacity: 0; visibility: hidden; transform: translateY(calc(12 * var(--u))) scale(.6); transition: opacity .3s ease-in-out, transform .4s ease-in-out, scale .45s var(--bounce), visibility 0s .4s; } #tools:active { scale: .94; }
+#tools button { display: flex; align-items: center; height: 100%; padding: 0; } #tools svg { flex: none; width: var(--t); height: var(--t); } #reset { padding-right: calc(.2 * var(--t)) !important; } #reset svg { padding: calc(.165 * var(--t)); transition: rotate .9s var(--bounce), scale .45s var(--bounce); }
+#close svg { transition: scale .45s var(--bounce); } #tools button:active svg { scale: .78; }
+#tools span { width: 0; overflow: hidden; text-align: left; text-indent: calc(.05 * var(--t)); white-space: nowrap; font: 300 calc(.385 * var(--t)) / 1 'Roboto Mono', monospace; opacity: 0; transition: width .55s var(--bounce), opacity .25s ease-in-out; } /* the word makes its own room, next to its icon */
+html:not(.touch) #tools button:hover:not(:active) svg { scale: 1.14; } html:not(.touch) #tools button:hover span { width: calc(1.66 * var(--t)); opacity: 1; transition-delay: 0s, .12s; } #tools button:focus-visible span { width: calc(1.66 * var(--t)); opacity: 1; }
 #maximise:focus-visible { outline: 2px solid; outline-offset: 4px; border-radius: 4px; }
 #punvestor.max { color: #fff; } .max .frame { will-change: auto !important; } .max #night { opacity: 1; }
 
 .max #phone { transform: var(--phone); } .max .words { transform: var(--words); } /* js/projects.js works these out, so it is always as big as it can be */
 .max #maximise { opacity: 0; visibility: hidden; transition: opacity .25s ease-in-out, visibility 0s .25s; }
-.max #tools { opacity: 1; visibility: visible; transform: none; transition: opacity .5s ease-in-out .4s, transform .6s ease-in-out .4s; }
+.max #tools { opacity: 1; visibility: visible; transform: none; transition: opacity .35s ease-in-out .4s, transform .7s var(--bounce) .4s, scale .45s var(--bounce); }
 
 /* ---------- the end: --e is one unit of its design, 1132 wide ---------- */
 #end { --e: calc(100vw / 1132); position: relative; height: calc(300 * var(--e)); background: #fff; color: #fff; }

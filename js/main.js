@@ -4,7 +4,7 @@ const GLIDE = .21;       // how softly the whole page scrolls, in seconds. Highe
 const FINGER = .3;       // on touch screens: how closely the clouds follow the finger. 1 = exactly
 const DRIFT_SPEED = 1;   // 2 = clouds arrive twice as fast
 const LOCKED = 2;        // how many seconds scrolling stays off after the title is there
-const SKIP_HOLD = 1;     // how many seconds Skip has to be held
+const SKIP_HOLD = 1.2;   // how many seconds Skip has to be held until its border is full
 const TITLE_AT = 12.6;   // the moment in the intro, in seconds, when the title is there and the clouds start coming in
 const BAR = { speed: 7, bounce: .62 }; // progress bar. Lower speed = slower. bounce: 1 = no overshoot, lower = more
 const HOLD = {           // the arrow buttons
@@ -301,10 +301,19 @@ function begin(skip) {
 }
 document.getElementById('play').addEventListener('click', () => begin(false));
 { // Skip has to be held until it is full
-  const skip = document.getElementById('skip'); let timer = 0, held = false;
-  skip.style.setProperty('--hold', SKIP_HOLD + 's');
-  const down = () => { if (held) return; held = true; skip.classList.add('held'); timer = setTimeout(() => begin(true), SKIP_HOLD * 1000); };
-  const up = () => { held = false; skip.classList.remove('held'); clearTimeout(timer); };
+  const skip = document.getElementById('skip'), svg = skip.querySelector('svg'), line = svg.firstElementChild; let held = false, fill = null;
+  const run = (from, to, time, done) => { fill?.cancel(); fill = line.animate([{ strokeDashoffset: from }, { strokeDashoffset: to }], { duration: Math.max(1, time * 1000), fill: 'both' }); fill.onfinish = done; };
+  const now = () => fill ? parseFloat(getComputedStyle(line).strokeDashoffset) : 1; // 1 = empty, 0 = full
+  const down = () => {
+    if (held) return; held = true;
+    const w = svg.clientWidth, h = svg.clientHeight, e = parseFloat(getComputedStyle(svg).strokeWidth) / 2, r = h / 2 - e;
+    line.setAttribute('d', `M${e + r} ${e}H${w - e - r}A${r} ${r} 0 0 1 ${w - e - r} ${h - e}H${e + r}A${r} ${r} 0 0 1 ${e + r} ${e}Z`); // starts at the top left and goes clockwise
+    const at = now(); line.style.opacity = 1; run(at, 0, SKIP_HOLD * at, () => begin(true));
+  };
+  const up = () => { // letting go runs it back, a little faster than it filled
+    if (!held) return; held = false; if (start.classList.contains('gone')) return;
+    const at = now(); run(at, 1, SKIP_HOLD * .75 * (1 - at), () => { line.style.opacity = 0; fill.cancel(); fill = null; });
+  };
   skip.addEventListener('pointerdown', (e) => { if (!e.button) { skip.setPointerCapture(e.pointerId); down(); } });
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) skip.addEventListener(n, up);
   skip.addEventListener('contextmenu', (e) => e.preventDefault()); // holding doesn't open a menu on phones
