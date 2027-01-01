@@ -30,3 +30,4 @@ addEventListener('message', (e) => { if (e.source === parent && e.data?.punvesto
     if (e.cancelable) e.preventDefault(); say({ dx, dy });
   }, { passive: false });
 }
+addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); }, true); // no middle-click scrolling, like on the page around it

@@ -237,8 +237,8 @@ function swipeMove(dx, dy) { // how far the finger is from where it started
 }
 {
   let x = 0, y = 0, mine = false;
-  addEventListener('touchstart', (e) => { const t = e.touches[0]; mine = e.touches.length === 1 && !e.target.closest('#stick, #start, input'); x = t.clientX; y = t.clientY; if (mine) swipeStart(bar.contains(e.target)); else swipe.on = false; }, { passive: true });
-  addEventListener('touchmove', (e) => { if (e.touches.length > 1) { mine = swipe.on = false; return; } if (e.cancelable) e.preventDefault(); if (mine) swipeMove(e.touches[0].clientX - x, e.touches[0].clientY - y); }, { passive: false }); // zooming with two fingers still works
+  addEventListener('touchstart', (e) => { const t = e.touches[0]; mine = e.touches.length === 1 && !e.target.closest('#stick, #start, input, [data-own]'); x = t.clientX; y = t.clientY; if (mine) swipeStart(bar.contains(e.target)); else swipe.on = false; }, { passive: true });
+  addEventListener('touchmove', (e) => { if (e.touches.length > 1) { mine = swipe.on = false; return; } if (e.target.closest?.('[data-own]')) return; if (e.cancelable) e.preventDefault(); if (mine) swipeMove(e.touches[0].clientX - x, e.touches[0].clientY - y); }, { passive: false }); // zooming with two fingers still works
   for (const n of ['touchend', 'touchcancel']) addEventListener(n, () => { swipe.on = mine = false; });
 }
 addEventListener('keydown', (e) => {
@@ -352,3 +352,4 @@ document.getElementById('play').addEventListener('click', () => begin(false));
   skip.addEventListener('keyup', up); addEventListener('blur', up);
 }
 if (calm.matches) begin(true); // animations are turned off on this device
+addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); }, true); // no middle-click scrolling: it skips the smooth movement and breaks the page
