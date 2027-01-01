@@ -1,7 +1,7 @@
 /* Pobble. Sizes follow the design, 1254 wide and 705 tall. --p is one unit of it, --px and --py are its top left corner */
 #pobble { --p: calc(800 / 1254 * var(--u)); --px: calc(50vw - 627 * var(--p)); --py: calc(50vh - 352.5 * var(--p)); --py: calc(50lvh - 352.5 * var(--p)); --bounce: cubic-bezier(.3, 1.75, .45, 1); --move: .8s cubic-bezier(.6, 0, .2, 1); --t: 30px; position: relative; height: 100vh; height: 100lvh; background: #fff; color: #000; font-family: Montserrat, sans-serif; }
-#pobble.max { z-index: 3; }
-.dusk { position: absolute; inset: 0; background: var(--night); opacity: 0; transition: opacity .7s ease-in-out; } #pobble.max .dusk { opacity: 1; }
+#pobble.front { z-index: 3; }
+.dusk { position: fixed; inset: -2px; pointer-events: none; background: #000; opacity: 0; transition: opacity .7s ease-in-out; } #pobble.max .dusk { opacity: .74; } /* see-through black, always over the whole screen, also while the page is still moving */
 .spot { position: absolute; left: calc(var(--px) + 57 * var(--p)); top: calc(var(--py) + 188 * var(--p)); width: calc(586 * var(--p)); height: calc(326 * var(--p)); pointer-events: none; } /* where the small frame goes */
 .game { position: absolute; left: 0; top: 0; width: var(--gw, 1280px); height: var(--gh, 712px); border: 0; background: #fcfcfc; border-radius: var(--round, 32px); transform: var(--small); transform-origin: 0 0; box-shadow: 0 0 0 var(--line, 2px) #dfe7f8, 0 calc(6 * var(--line, 2px)) calc(22 * var(--line, 2px)) rgb(40 60 140 / 12%); transition: transform var(--move), border-radius .8s ease-in-out, box-shadow .7s ease-in-out; }
 #pobble.max .game { transform: var(--large); border-radius: var(--roundbig, 20px); box-shadow: 0 0 0 0 transparent; }

@@ -13,20 +13,22 @@
     let a = +least.value, b = +most.value; if (fits(text, b)) return b;
     for (let i = 0; i < 9; i++) { const c = (a + b) / 2; if (fits(text, c)) a = c; else b = c; } return a;
   }
-  function left(text) { // how many more letters fit at the smallest size
-    const n = text.length, more = (k) => text + 'letters '.repeat(33).slice(0, k); let a = 0, b = LIMIT - n; if (fits(more(b), +least.value)) return b;
-    while (b - a > 1) { const c = (a + b) >> 1; if (fits(more(c), +least.value)) a = c; else b = c; } return a;
+  const WORDS = 'the quick letters go over here and then some more of them '.repeat(6); let limit = LIMIT;
+  function measure2() { // how many letters fit at the smallest size. Only needed when a handle or the window moves, so the counter itself is instant
+    if (fits(WORDS.slice(0, LIMIT), +least.value)) { limit = LIMIT; return; }
+    let a = 0, b = LIMIT; while (b - a > 1) { const c = (a + b) >> 1; if (fits(WORDS.slice(0, c), +least.value)) a = c; else b = c; }
+    limit = Math.max(1, Math.round(a * .95)); // a little spare, because long words leave gaps at the end of a line
   }
   function show() {
-    const text = box.value, n = text.length, more = left(text), same = text.replace(/[\u2018\u2019]/g, "'") === NAME;
+    const text = box.value, n = text.length, more = Math.max(0, limit - n), same = text.replace(/[\u2018\u2019]/g, "'") === NAME;
+    count.textContent = limit < LIMIT ? `${more && fits(text + 'n', +least.value) ? more : 0} ${more === 1 ? 'letter' : 'letters'} left` : `${n}/${LIMIT}`; // not enough room for all 255: shows what is left instead
     box.style.fontSize = px(biggest(text)) + 'px'; box.style.height = 0; box.style.height = Math.max(box.scrollHeight, 1) + 'px';
-    count.textContent = n + more < LIMIT ? `${more} ${more === 1 ? 'letter' : 'letters'} left` : `${n}/${LIMIT}`; // not enough room for all 255: shows what is left instead
     typer.classList.toggle('itself', same);
   }
   const shake = () => { count.classList.remove('full'); void count.offsetWidth; count.classList.add('full'); };
   box.addEventListener('beforeinput', () => { good = box.value; caret = box.selectionStart; });
   box.addEventListener('input', (e) => {
-    const ok = (t) => t.length <= LIMIT && fits(t, +least.value), now = box.value;
+    const ok = (t) => t.length <= limit && fits(t, +least.value), now = box.value;
     if (!ok(now) && now.length > good.length) { // full
       const end = box.selectionStart, added = now.slice(caret, end); let a = 0, b = added.length, before = now.slice(0, caret), after = now.slice(end);
       while (a < b) { const c = (a + b + 1) >> 1; if (ok(before + added.slice(0, c) + after)) a = c; else b = c - 1; } // a long paste goes in as far as it fits
@@ -34,21 +36,21 @@
     }
     show();
   });
-  box.addEventListener('compositionend', () => { if (box.value.length > LIMIT || !fits(box.value, +least.value)) { box.value = good; shake(); } show(); });
+  box.addEventListener('compositionend', () => { if (box.value.length > limit || !fits(box.value, +least.value)) { box.value = good; shake(); } show(); });
   for (const n of ['keydown', 'keyup']) box.addEventListener(n, (e) => { if (e.key === 'Escape') return box.blur(); e.stopPropagation(); if (/^Page/.test(e.key)) e.preventDefault(); }); // space and the arrows belong to the text here, not to the page
 
   /* ---------- font size: two handles, always at least 1px apart ---------- */
   let hide = 0;
   function slide(which) {
     let a = +least.value, b = +most.value;
-    if (which === least) { a = Math.min(a, b - 1); least.value = a; while (a > 0 && !fits(box.value, a)) least.value = --a; } // stops where the text still fits
+    if (which === least) { a = Math.min(a, b - 1); least.value = a; measure2(); while (a > 0 && (!fits(box.value, a) || box.value.length > limit)) { least.value = --a; measure2(); } } // stops where the text still fits
     if (which === most) { b = Math.max(b, a + 1); most.value = b; }
     const at = (n) => `calc(${n / 25} * (100% - 22 * var(--c)) + 11 * var(--c))`; between.style.left = at(a); between.style.right = `calc(100% - ${at(b)})`;
     if (which) { bubble.textContent = which.value + 'px'; bubble.style.left = at(+which.value); bubble.classList.add('on'); clearTimeout(hide); hide = setTimeout(() => bubble.classList.remove('on'), 900); }
     show();
   }
   for (const r of [least, most]) { r.addEventListener('input', () => slide(r)); r.addEventListener('keydown', (e) => e.stopPropagation()); r.addEventListener('pointerdown', () => { least.style.zIndex = r === least ? 2 : 1; most.style.zIndex = r === most ? 2 : 1; }); }
-  function size2() { const c = parseFloat(getComputedStyle(count).fontSize), portrait = innerWidth <= innerHeight; unit = portrait ? innerWidth / 400 : c / 8.4; room = ROOM * unit * (portrait ? 1.15 : 1); slide(); }
+  function size2() { const c = parseFloat(getComputedStyle(count).fontSize), portrait = innerWidth <= innerHeight; unit = portrait ? innerWidth / 400 : c / 8.4; room = ROOM * unit * (portrait ? 1.15 : 1); measure2(); slide(); }
   addEventListener('resize', size2); document.fonts?.ready.then(size2); size2();
 
   /* ---------- the color picker ---------- */

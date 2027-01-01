@@ -46,8 +46,8 @@ html { scrollbar-width: none; } html::-webkit-scrollbar { display: none; } /* #b
 #bar.in { opacity: 1; visibility: visible; transform: none; }
 /* while Punvestor is maximised: it slides out, and darkens together with the background, as if it were behind the darkness */
 #bar.in.away { visibility: hidden; pointer-events: none; transform: translateX(calc(100% + 24px)); transition: transform .9s cubic-bezier(.6, 0, .6, 1), visibility 0s .9s, width .85s var(--spring), border-radius .85s ease-in-out; }
-#bar::after { content: ''; position: absolute; inset: -1px; background: var(--night); opacity: 0; pointer-events: none; transition: opacity .7s ease-in-out; } #bar.away::after { opacity: 1; }
-#track { height: 100%; width: var(--thin); border-radius: 99px; overflow: hidden; background: #d4e1ff; transition: width .85s var(--spring); }
+#bar::after { content: ''; position: absolute; inset: -1px; background: var(--night); opacity: 0; pointer-events: none; transition: opacity .7s ease-in-out; } #bar.away::after { opacity: 1; } .shade #bar::after { background: #000; } .shade #bar.away::after { opacity: .74; }
+#track { height: 100%; width: var(--thin); border-radius: 99px; overflow: hidden; background: var(--pale, #d4e1ff); transition: width .85s var(--spring); }
 #fill { height: 100%; border-radius: 99px; background: #5170ff; will-change: transform; } /* js/main.js slides it down */
 
 /* open: while pointing at it */
@@ -75,13 +75,13 @@ html { scrollbar-width: none; } html::-webkit-scrollbar { display: none; } /* #b
 @media (max-width: 600px) { #bar { --thin: 8px; --pad: 8px; right: 8px; } }
 
 /* the stick, on touch screens. Sizes follow the design: 97 wide, 285 tall, next to a bar of 83 */
-#stick { display: none; position: absolute; left: calc(var(--pad) + var(--wide) + var(--gap)); bottom: var(--pad); width: var(--button); height: calc(2.94 * var(--button)); border-radius: 99px; background: #d4e1ff; touch-action: none; -webkit-tap-highlight-color: transparent; opacity: 0; pointer-events: none; transform: translateY(14px) scale(.6); transition: opacity .35s ease-in-out, transform .5s ease-in-out; }
+#stick { display: none; position: absolute; left: calc(var(--pad) + var(--wide) + var(--gap)); bottom: var(--pad); width: var(--button); height: calc(2.94 * var(--button)); border-radius: 99px; background: var(--pale, #d4e1ff); touch-action: none; -webkit-tap-highlight-color: transparent; opacity: 0; pointer-events: none; transform: translateY(14px) scale(.6); transition: opacity .35s ease-in-out, transform .5s ease-in-out; }
 #stick::after { content: ''; position: absolute; inset: -8px -12px -12px -4px; } /* easier to grab than it looks */
 #bar.open #stick { opacity: 1; pointer-events: auto; transform: none; transition: opacity .5s ease-in-out .18s, transform .9s var(--spring) .18s; }
 #stick svg { position: absolute; left: 0; top: calc(50% - var(--button) / 2); width: var(--button); height: var(--button); overflow: visible; will-change: transform; }
 #stick .arc { fill: none; stroke: #5170ff; stroke-width: 3.5; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 24px 24px; }
 #stick .disc { fill: #fff; transform-origin: 24px 24px; } #stickIcon { fill: none; stroke: #000; stroke-width: 2.05; stroke-linecap: round; stroke-linejoin: round; }
-.touch #bar { --wide: 36px; --button: 40px; --white: 74%; -webkit-backdrop-filter: none; backdrop-filter: none; } /* blurring what is behind it on every frame is too heavy for phones */ .touch .go { display: none; } .touch #stick { display: block; }
+.touch #bar { --wide: 36px; --button: 40px; --white: 96%; --pale: #c3d3fb; -webkit-backdrop-filter: none; backdrop-filter: none; } /* blurring what is behind it on every frame is too heavy for phones */ .touch .go { display: none; } .touch #stick { display: block; }
 @media (prefers-reduced-motion: reduce) { #bar, #bar * { transition-duration: .01s !important; transition-delay: 0s !important; } }
 
 /* ---------- the start: --b is the height of its buttons ---------- */
