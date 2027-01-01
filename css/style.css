@@ -80,7 +80,7 @@ html { scrollbar-width: none; } html::-webkit-scrollbar { display: none; } /* #b
 #stick svg { position: absolute; left: 0; top: calc(50% - var(--button) / 2); width: var(--button); height: var(--button); overflow: visible; will-change: transform; }
 #stick .arc { fill: none; stroke: #5170ff; stroke-width: 3.5; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 24px 24px; }
 #stick .disc { fill: #fff; transform-origin: 24px 24px; } #stickIcon { fill: none; stroke: #000; stroke-width: 2.05; stroke-linecap: round; stroke-linejoin: round; }
-@media (hover: none) { #bar { --wide: 36px; --button: 40px; } .go { display: none; } #stick { display: block; } }
+.touch #bar { --wide: 36px; --button: 40px; } .touch .go { display: none; } .touch #stick { display: block; }
 @media (prefers-reduced-motion: reduce) { #bar, #bar * { transition-duration: .01s !important; transition-delay: 0s !important; } }
 
 /* ---------- the start: --b is the height of its buttons ---------- */

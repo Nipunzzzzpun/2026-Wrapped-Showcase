@@ -17,7 +17,11 @@ const HOLD = {           // the arrow buttons
 const root = document.documentElement, scene = document.getElementById('scene'), stage = document.getElementById('stage');
 const intro = document.getElementById('intro'), video = document.getElementById('video'), still = document.getElementById('still');
 const bar = document.getElementById('bar'), track = document.getElementById('track'), fill = document.getElementById('fill');
-const calm = matchMedia('(prefers-reduced-motion: reduce)'), touch = matchMedia('(hover: none)');
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+/* Touch screen or mouse? Some phones, like Samsung's, say they have a mouse, so a real touch decides it */
+const touch = { matches: false, set(yes) { this.matches = yes; root.classList.toggle('touch', yes); } };
+touch.set(matchMedia('(hover: none), (pointer: coarse)').matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent));
+addEventListener('pointerdown', (e) => { if ((e.pointerType !== 'mouse') !== touch.matches) touch.set(e.pointerType !== 'mouse'); }, true);
 
 history.scrollRestoration = 'manual';
 scrollTo(0, 0);
@@ -74,7 +78,12 @@ function open(yes, wait = 0) {
   toggle(true);
 }
 function toggle(yes) { if (bar.classList.contains('open') !== yes) { bar.classList.toggle('open', yes); morphing = performance.now() + 1200; } }
-bar.addEventListener('pointerenter', () => open(true));
+let wasOpen = false, tapped = null;
+addEventListener('pointerdown', (e) => { // on a touch screen, a tap just next to the thin bar opens it too
+  wasOpen = bar.classList.contains('open'); const box = bar.getBoundingClientRect();
+  if (touch.matches && free && e.clientX > box.left - 24 && e.clientY > box.top && e.clientY < box.bottom) { open(true); if (!bar.contains(e.target)) open(false, 3500); }
+}, true);
+bar.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') open(true); });
 bar.addEventListener('pointerleave', (e) => open(false, e.pointerType === 'mouse' ? 350 : 2500)); // after a touch it stays open a little longer
 bar.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) open(true); });
 bar.addEventListener('focusout', () => { if (!bar.matches(':hover')) open(false, 350); });
@@ -88,9 +97,10 @@ function scrollToPointer(e) {
 }
 bar.addEventListener('pointerdown', (e) => {
   if (e.button || e.target.closest('.go, #stick') || e.clientX > track.getBoundingClientRect().right + 8) return;
-  bar.setPointerCapture(e.pointerId); scrollToPointer(e);
+  bar.setPointerCapture(e.pointerId); tapped = touch.matches && !wasOpen ? e.clientY : null; // on a touch screen the first tap only opens it, so the page doesn't jump
+  if (tapped === null) scrollToPointer(e);
 });
-bar.addEventListener('pointermove', (e) => { if (bar.hasPointerCapture(e.pointerId)) scrollToPointer(e); });
+bar.addEventListener('pointermove', (e) => { if (!bar.hasPointerCapture(e.pointerId) || (tapped !== null && Math.abs(e.clientY - tapped) < 10)) return; tapped = null; scrollToPointer(e); });
 
 /* ---------- hold an arrow to scroll ---------- */
 const hold = { dir: 0, speed: 0, shown: 0, v: 0, y: 0, button: null, touchY: 0 }; // v: pixels a second right now
