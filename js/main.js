@@ -4,6 +4,7 @@ const GLIDE = .21;       // how softly the whole page scrolls, in seconds. Highe
 const FINGER = .3;       // on touch screens: how closely the clouds follow the finger. 1 = exactly
 const DRIFT_SPEED = 1;   // 2 = clouds arrive twice as fast
 const LOCKED = 2;        // how many seconds scrolling stays off after the title is there
+const SKIP_HOLD = 1;     // how many seconds Skip has to be held
 const TITLE_AT = 12.6;   // the moment in the intro, in seconds, when the title is there and the clouds start coming in
 const BAR = { speed: 7, bounce: .62 }; // progress bar. Lower speed = slower. bounce: 1 = no overshoot, lower = more
 const HOLD = {           // the arrow buttons
@@ -299,5 +300,15 @@ function begin(skip) {
   requestAnimationFrame(watch);
 }
 document.getElementById('play').addEventListener('click', () => begin(false));
-document.getElementById('skip').addEventListener('click', () => begin(true));
+{ // Skip has to be held until it is full
+  const skip = document.getElementById('skip'); let timer = 0, held = false;
+  skip.style.setProperty('--hold', SKIP_HOLD + 's');
+  const down = () => { if (held) return; held = true; skip.classList.add('held'); timer = setTimeout(() => begin(true), SKIP_HOLD * 1000); };
+  const up = () => { held = false; skip.classList.remove('held'); clearTimeout(timer); };
+  skip.addEventListener('pointerdown', (e) => { if (!e.button) { skip.setPointerCapture(e.pointerId); down(); } });
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) skip.addEventListener(n, up);
+  skip.addEventListener('contextmenu', (e) => e.preventDefault()); // holding doesn't open a menu on phones
+  skip.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); down(); } });
+  skip.addEventListener('keyup', up); addEventListener('blur', up);
+}
 if (calm.matches) begin(true); // animations are turned off on this device
