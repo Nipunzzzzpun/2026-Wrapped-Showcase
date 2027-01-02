@@ -25,6 +25,7 @@ const phoneLike = navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod|M
   || (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) <= 900);       // a small screen with touch, also in "desktop site" mode
 const touch = { matches: false, set(yes) { this.matches = yes; root.classList.toggle('touch', yes); } };
 touch.set(phoneLike);
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) root.classList.add('ios'); // iPads call themselves Macs, but Macs have no touch screen
 addEventListener('pointerdown', (e) => { if (!phoneLike && (e.pointerType !== 'mouse') !== touch.matches) touch.set(e.pointerType !== 'mouse'); }, true); // a laptop with a touch screen: whatever you used last
 
 /* Fullscreen: on the very first tap or click, the earliest moment browsers allow it. Some iPhones don't allow it at all */

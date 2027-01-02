@@ -89,6 +89,8 @@ html { scrollbar-width: none; } html::-webkit-scrollbar { display: none; } /* #b
 #start.gone { opacity: 0; visibility: hidden; pointer-events: none; }
 #start p { position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; text-align: center; white-space: nowrap; font: 500 10.7vw/1 Montserrat, sans-serif; letter-spacing: .15em; text-indent: .15em; color: #fafafa; }
 #start button { position: relative; display: flex; align-items: center; justify-content: center; height: var(--b); padding: 0; border: 0; border-radius: 99px; background: #ecf3fd; color: #000; font: 500 calc(.345 * var(--b)) Montserrat, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .3s ease-in-out, scale .35s ease-in-out; }
+#ios { display: none; position: absolute; left: 50%; top: calc(50% + min(7.05 * var(--b), 50% - .9 * var(--b))); translate: -50% -50%; align-items: center; gap: calc(.29 * var(--b)); height: calc(.95 * var(--b)); padding: 0 calc(.29 * var(--b)) 0 calc(.18 * var(--b)); border-radius: 99px; background: #ffeaea; color: #ff3131; font: 500 calc(.345 * var(--b)) Montserrat, sans-serif; white-space: nowrap; }
+.ios #ios { display: flex; } #ios svg { width: calc(.63 * var(--b)); height: calc(.63 * var(--b)); fill: #ea3323; } #ios b { font-weight: 700; }
 #start button:hover { background: #dfebfc; scale: 1.03; } #start button:active { scale: .98; } #start button:focus-visible { outline: 3px solid #5170ff; outline-offset: 2px; }
 #play { width: calc(4.11 * var(--b)); } #skip { width: calc(3.16 * var(--b)); }
 /* hold to skip: its border fills while you hold it, and runs back when you let go, like the reset buttons in Punvestor */
